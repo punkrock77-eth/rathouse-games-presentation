@@ -1,6 +1,6 @@
 # Rathouse Games — Presentation Rework
 
-Private working repository for Santa Rocks, Chimney Climb, and Eggs Born presentation/UI-UX rework.
+Public working repository for Santa Rocks, Chimney Climb, and Eggs Born presentation/UI-UX rework.
 
 ## Honest status (26 Dec 2026)
 - Santa Rocks v15 and Chimney Climb v9 were returned by House Studio reviewer Dion for redraw/rework; not live.
