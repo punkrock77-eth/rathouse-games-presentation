@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eggs Born — Free Demo</title>
+<meta name="description" content="Free Eggs Born demo by PUNKROCK GAMING: pick eggs in the nest, hatch chicks, dodge the worms and cash out any time. Demo credits only, no real money.">
+<meta name="theme-color" content="#083b57">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Eggs Born — Free Demo">
+<meta property="og:description" content="Pick eggs, hatch chicks, dodge worms, cash out any time. Free demo credits only.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Eggs Born — Free Demo">
+<meta name="twitter:description" content="Free demo by PUNKROCK GAMING: pick eggs, hatch chicks, dodge worms, cash out any time. Demo credits only, no real money.">
+<link rel="icon" href="assets/egg.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" role="dialog" aria-label="Eggs Born start screen">
+  <div class="sky-deco" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+  <svg class="splash-village" viewBox="0 0 520 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <g><path d="M6 130V62l40-26 40 26v68Z" fill="#1d7a9e"/><path d="M0 66 46 34l48 32Z" fill="#d98a2b"/><rect x="24" y="80" width="16" height="22" fill="#083b57"/><rect x="52" y="80" width="16" height="22" fill="#083b57"/><path d="M18 130v-14M74 130v-14" stroke="#7c4715" stroke-width="6"/></g>
+    <g><path d="M428 130V52l46-28 46 28v78Z" fill="#2b8db5"/><path d="M420 56l54-36 54 36Z" fill="#e09a33"/><rect x="448" y="72" width="18" height="24" fill="#083b57"/><rect x="482" y="72" width="18" height="24" fill="#083b57"/><path d="M442 130v-16M508 130v-16" stroke="#7c4715" stroke-width="6"/></g>
+    <g stroke="#0d7a3f" stroke-width="7" fill="none" stroke-linecap="round"><path d="M104 130q-4-58-28-78M104 130q2-60 26-82M104 130q-18-48-46-58M104 130q18-46 44-54"/><path d="M414 130q-3-50-24-68M414 130q3-52 24-70M414 130q16-42 40-50"/></g>
+  </svg>
+  <div id="splashLogo" aria-label="Eggs Born"><span class="l1">EGGS</span><span class="l2">BORN</span></div>
+  <div id="splashMascot" class="mascot-rig idle" aria-hidden="true"></div>
+  <div class="splash-deck" aria-hidden="true"></div>
+  <button id="splashStart">Start Game</button>
+  <div id="splashReady">Ready</div>
+</div>
+
+<div id="stage">
+  <header id="scene">
+    <svg id="sceneBg" viewBox="0 0 520 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0aa2f2"/><stop offset=".62" stop-color="#57c7f7"/><stop offset="1" stop-color="#bdeffd"/></linearGradient>
+      <linearGradient id="pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19a7dd"/><stop offset="1" stop-color="#0673b8"/></linearGradient></defs>
+      <rect width="520" height="150" fill="url(#sky)"/>
+      <g fill="#fff"><ellipse cx="105" cy="52" rx="42" ry="15"/><ellipse cx="135" cy="43" rx="28" ry="14"/><ellipse cx="330" cy="34" rx="36" ry="12"/><ellipse cx="356" cy="27" rx="22" ry="11"/><ellipse cx="468" cy="66" rx="34" ry="11"/></g>
+      <g><path d="M0 150V96l34-20 34 20v54Z" fill="#1d7a9e"/><path d="M-6 98 34 70l42 28Z" fill="#d98a2b"/><rect x="14" y="108" width="15" height="20" fill="#083b57"/><rect x="40" y="108" width="15" height="20" fill="#083b57"/>
+      <path d="M404 150V78l52-26 52 26v72Z" fill="#2b8db5"/><path d="M396 82l60-36 60 36Z" fill="#e09a33"/><rect x="428" y="96" width="18" height="24" fill="#083b57"/><rect x="462" y="96" width="18" height="24" fill="#083b57"/>
+      <path d="M330 150v-38l26-15 26 15v38Z" fill="#1d7a9e"/><path d="M324 114l32-20 32 20Z" fill="#c97a24"/></g>
+      <g stroke="#0d7a3f" stroke-width="6" fill="none" stroke-linecap="round"><path d="M84 150q-4-52-26-70M84 150q2-54 24-74M84 150q-16-44-42-54M84 150q16-42 40-50"/><path d="M392 150q-3-44-22-60M392 150q3-46 22-62"/></g>
+      <rect y="148" width="520" height="34" fill="url(#pond)"/>
+      <g stroke="#bdeffd" stroke-width="3" opacity=".65" stroke-linecap="round"><path d="M30 160h54M150 170h70M300 158h58M420 170h64M210 160h34"/></g>
+      <rect y="180" width="520" height="40" fill="#b06a28"/>
+      <g stroke="#7c4715" stroke-width="3"><path d="M0 193h520M0 206h520M70 180v40M180 180v40M300 180v40M420 180v40"/></g>
+      <rect y="180" width="520" height="5" fill="#d18a3a"/>
+    </svg>
+    <div id="pole" aria-hidden="true"></div>
+    <div id="mascot" class="mascot-rig idle" aria-hidden="true"></div>
+    <div id="logo" aria-label="Eggs Born"><span class="l1">EGGS</span><span class="l2">BORN</span></div>
+    <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♪</button>
+    <button id="rulesBtn" class="icon-btn" aria-label="Rules">?</button>
+  </header>
+
+  <main id="boardWrap">
+    <div class="side-deco left" aria-hidden="true"></div>
+    <div id="board" role="grid" aria-label="Egg nests"></div>
+    <div class="side-deco right" aria-hidden="true"></div>
+    <div id="stamp" hidden></div>
+  </main>
+
+  <section id="panel">
+    <div id="statusBar">
+      <span id="statusText">Pick your nests, dodge the worms!</span>
+      <span id="multText"></span>
+    </div>
+    <button id="actionBtn">START GAME</button>
+    <div id="hudBox">
+      <div id="controls">
+        <div class="ctl" id="betCtl">
+          <span class="ctl-label">BET</span>
+          <div class="stepper">
+            <button id="betMinus" aria-label="Decrease bet">−</button>
+            <span id="betVal">10</span>
+            <button id="betPlus" aria-label="Increase bet">+</button>
+          </div>
+        </div>
+        <button class="ctl" id="diffCtl" aria-haspopup="dialog">
+          <span class="ctl-label">DIFFICULTY</span>
+          <span id="diffVal"></span>
+        </button>
+      </div>
+      <div id="metaRow">
+        <div id="balanceBox"><span class="ctl-label">BALANCE</span><span id="balanceVal">10,000</span></div>
+        <div id="historyBox"><span class="ctl-label">GAME HISTORY</span><div id="history"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="settings" class="modal" hidden role="dialog" aria-modal="true" aria-label="Game settings">
+  <div class="sheet">
+    <button class="closeBtn" data-close aria-label="Close">✕</button>
+    <h2>GAME<br>SETTINGS</h2>
+    <h3><span>DIFFICULTY</span></h3>
+    <div id="presetGrid">
+      <button data-preset="easy"><b>EASY</b><small>RISK 4%</small></button>
+      <button data-preset="medium"><b>MEDIUM</b><small>RISK 11%</small></button>
+      <button data-preset="hard"><b>HARD</b><small>RISK 24%</small></button>
+      <button data-preset="extreme"><b>EXTREME<br>RISK</b><small>RISK 41%</small></button>
+    </div>
+    <h3><span>MANUAL SETUP</span></h3>
+    <div class="setupRow">
+      <span class="setupIcon" id="nestIcon"></span>
+      <div class="setupBody"><div class="setupName">NEST COUNT</div>
+        <div class="chipRow" id="nestChips">
+          <button data-nests="25">25</button><button data-nests="36">36</button>
+          <button data-nests="49">49</button><button data-nests="64">64</button>
+        </div>
+      </div>
+    </div>
+    <div class="setupRow">
+      <span class="setupIcon" id="wormIcon"></span>
+      <div class="setupBody"><div class="setupName">TRAP COUNT</div>
+        <div class="chipRow trapStep">
+          <button id="trapMinus" class="goldRound" aria-label="Fewer traps">−</button>
+          <span id="trapVal">4</span>
+          <button id="trapPlus" class="goldRound" aria-label="More traps">+</button>
+        </div>
+        <div class="chipRow" id="trapChips">
+          <button data-traps="1">1</button><button data-traps="3">3</button>
+          <button data-traps="5">5</button><button data-traps="10">10</button>
+        </div>
+      </div>
+    </div>
+    <div id="riskBox">
+      <h3 class="riskTitle"><span>RISK &amp; POTENTIAL WIN</span></h3>
+      <div id="riskInner">
+        <div id="riskCols">
+          <div><small>RISK</small><b id="riskPct" class="gold">16%</b></div>
+          <div><small>MIN WIN</small><b id="minWin">1.14x</b></div>
+          <div><small>MAX WIN</small><b id="maxWin" class="green">—</b></div>
+        </div>
+        <div id="riskBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <button id="settingsDone">DONE</button>
+  </div>
+</div>
+
+<div id="rules" class="modal" hidden role="dialog" aria-modal="true" aria-label="Rules">
+  <div class="sheet">
+    <button class="closeBtn" data-close aria-label="Close">✕</button>
+    <h2>HOW TO PLAY</h2>
+    <p>Choose your bet, nest count and trap count, then press <b>START GAME</b>.</p>
+    <p>Pick eggs one by one. A safe egg hatches a chick and your multiplier grows. A trap egg hides a worm — hit one and you lose your bet.</p>
+    <p><b>Cash out</b> any time after your first pick to bank your winnings. The ladder stops before the 50,000x cap: surviving the final offered pick collects the top multiplier automatically. The highest top multiplier is 49,188.61x.</p>
+    <p>Multiplier after k safe picks = 0.9741 × C(N,k) / C(N−T,k), floored to a basis point (0.0001x). Theoretical RTP is 97.41% in every setup (97.4008% to 97.4100% after flooring). Trap positions are hidden while you play; when the round ends, every nest is revealed.</p>
+    <p class="dim">Free demo with play balance. No real money.</p>
+    <button data-close class="doneBtn">GOT IT</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

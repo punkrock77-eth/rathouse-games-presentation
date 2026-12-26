@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chimney Climb — Christmas Ladder Demo</title>
+<meta name="description" content="Climb Santa's chimney: pick a Christmas tree on each of 10 floors, find the chimney, dodge the bombs, cash out any time. Free demo with verifiable replay, RTP 97.41%.">
+<meta name="theme-color" content="#062a33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chimney Climb — Christmas Ladder Demo">
+<meta property="og:description" content="Pick a Christmas tree on each of 10 floors, find the chimney, dodge the bombs, cash out any time. Free demo by PUNKROCK GAMING, RTP 97.41%.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chimney Climb — Christmas Ladder Demo">
+<meta name="twitter:description" content="Free demo by PUNKROCK GAMING: climb 10 floors, dodge the bombs, cash out any time. Demo credits only, no real money.">
+<link rel="icon" href="assets/tree.svg">
+<link rel="preload" as="image" href="assets/bg-portrait.svg">
+<link rel="preload" as="image" href="assets/tree.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header id="topbar">
+    <img id="logo" src="assets/logo.svg" alt="Chimney Climb">
+    <div id="balancePill" title="Demo balance">
+      <span class="coin" aria-hidden="true"></span>
+      <span id="balance">10,000</span>
+    </div>
+    <button id="muteBtn" class="soundBtn" title="Sound on/off" aria-label="Mute sound" aria-pressed="false">
+      <span aria-hidden="true">♪</span><small id="muteLabel">Sound on</small>
+    </button>
+  </header>
+
+  <nav id="modeTabs" aria-label="Game mode"></nav>
+
+  <main id="stage">
+    <div id="santaRail">
+      <div id="speech" role="status"></div>
+      <img id="santa" src="assets/santa-host.svg" alt="Santa">
+    </div>
+
+    <section id="boardWrap" aria-label="Chimney tower">
+      <div id="snowCap" aria-hidden="true"></div>
+      <div id="board">
+        <div id="rows"></div>
+      </div>
+      <div id="chimneyBase" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <div id="statusLine" role="status">10 floors &bull; 5 trees &bull; dodge the bombs</div>
+
+  <footer id="controls">
+    <div id="betBox">
+      <span class="ctlLabel">BET</span>
+      <div id="betStepper">
+        <button id="betMinus" aria-label="Decrease bet">&minus;</button>
+        <span id="betValue">10</span>
+        <button id="betPlus" aria-label="Increase bet">+</button>
+      </div>
+    </div>
+    <div id="winBox">
+      <span class="ctlLabel">WIN</span>
+      <span id="winValue">0</span>
+    </div>
+    <button id="climbBtn" class="bigBtn climb">Bet</button>
+    <button id="cashBtn" class="bigBtn cash" disabled>
+      <span class="cashLabel">CASH OUT</span>
+      <span id="cashValue"></span>
+    </button>
+  </footer>
+
+  <nav id="bottomNav" aria-label="Game menu">
+    <button id="fairBtn" class="navBtn" title="Verifiable replay" aria-label="Verifiable replay panel"><span aria-hidden="true">⛨</span><small>Fairness</small></button>
+    <button id="rulesBtn" class="navBtn" title="Rules" aria-label="Rules"><span aria-hidden="true">?</span><small>Rules</small></button>
+    <button id="settingsBtn" class="navBtn" title="Settings" aria-label="Settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
+    <div id="commitLine" title="SHA-256 commitment of the next round's server seed"></div>
+  </nav>
+</div>
+
+<!-- Intro splash -->
+<div id="intro" role="dialog" aria-label="Chimney Climb intro">
+  <img id="introLogo" src="assets/logo.svg" alt="Chimney Climb">
+  <p id="introTag">TEN FLOORS &middot; FIVE TREES &middot; MIND THE BOMBS</p>
+  <p id="introLead">Santa has to get down the chimney, but bombs are hidden behind the Christmas trees. Pick one tree on every floor: a chimney lets Santa climb, a bomb ends the round. Cash out after any floor &mdash; or push for the rooftop.</p>
+  <div id="introTrio">
+    <div class="introCard"><img src="assets/tree.svg" alt="Decorated Christmas tree"><b>PICK A TREE</b><span>Five trees hide the way up</span></div>
+    <div class="introCard"><img src="assets/chimney.svg" alt="Snow-capped brick chimney"><b>FIND A CHIMNEY</b><span>Climb and grow the multiplier</span></div>
+    <div class="introCard"><img src="assets/bomb.svg" alt="Round black bomb with a lit fuse"><b>DODGE THE BOMBS</b><span>A bomb pays nothing</span></div>
+  </div>
+  <div id="introModes"></div>
+  <button id="playBtn">Play</button>
+  <p id="introFair">Verifiable replay &bull; RTP 97.41% &bull; 10,000 free demo credits</p>
+</div>
+
+<!-- Win / bust celebration -->
+<div id="celebrate" hidden>
+  <div id="celebrateCard">
+    <img id="celebrateArt" src="assets/chimney.svg" alt="" aria-hidden="true">
+    <div id="celebrateTitle">BIG WIN</div>
+    <div id="celebrateAmount">0</div>
+    <div id="celebrateSub"></div>
+  </div>
+</div>
+
+<!-- Rules dialog -->
+<div id="rulesOverlay" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-label="Rules">
+    <button class="closeBtn" data-close aria-label="Close">&times;</button>
+    <h2>How to play</h2>
+    <p>The chimney tower has <b>10 floors</b>, each with <b>5 Christmas trees</b>. Some trees hide
+    <b>bombs</b>. Place your bet, press <b>Bet</b>, then pick one tree per floor,
+    starting at the bottom.</p>
+    <ul>
+      <li>Reveal a <b>chimney</b> to clear the floor and bank that floor&rsquo;s multiplier.</li>
+      <li>Reveal a <b>bomb</b> and the round ends &mdash; the bet is lost.</li>
+      <li>After any cleared floor you may <b>CASH OUT</b> for bet &times; the banked multiplier,
+      or risk it on the next floor.</li>
+      <li>Clear floor 10 and the top prize is paid automatically.</li>
+    </ul>
+    <h2>Modes</h2>
+    <div id="rulesModes"></div>
+    <p>Classic starts gentle and gets dangerous: bombs per floor go
+    1, 1, 1, 1, 2, 2, 2, 3, 3, 4. Easy / Medium / Hard keep a fixed
+    1 / 2 / 3 bombs on every floor. Every mode has the same
+    <b>RTP of 97.41%</b> &mdash; each floor&rsquo;s multiplier is
+    0.9741 divided by the exact probability of surviving to that floor,
+    so the expected return is identical whichever floor you cash out on.</p>
+    <h2>Multiplier ladders</h2>
+    <div id="rulesLadders"></div>
+    <h2>Verifiable replay</h2>
+    <p><b>Honest scope:</b> this is a free demo running entirely in your
+    browser. Seeds are generated and held client-side, so rounds are
+    replay-verifiable, not house-vs-player provably fair. The live
+    House Engine game draws outcomes server-side from the weighted
+    math pack.</p>
+    <p>Every demo round is derived from a 256-bit <b>seed</b>. Before the round
+    starts, the game shows its <b>SHA-256 commitment</b> (see the Fairness panel).
+    Your <b>client seed</b> and a round
+    <b>nonce</b> are mixed in with HMAC-SHA256:</p>
+    <p class="mono">message = clientSeed : nonce : drawIndex<br>
+    word = first unbiased 32-bit word of HMAC-SHA256(serverSeed, message)<br>
+    floor f outcome: r = word mod 5 (drawIndex = f, 0-based)<br>
+    bomb if r &lt; bombs on that floor, safe otherwise</p>
+    <p>Rejection sampling removes modulo bias, so your chance of a safe tree is
+    exactly (5 &minus; bombs) / 5 on every floor, whichever tree you pick.
+    When the round ends, the seed is revealed in the fairness panel and
+    anyone can replay the whole round and check every floor.</p>
+    <p>Bomb positions are never shown while you climb. When the round ends
+    &mdash; by a bomb or by cashing out &mdash; every tree on the board turns
+    over. The unpicked bomb positions shown then are <b>cosmetic</b>: they are
+    derived from the same seed stream (drawIndex 100 + floor) after the outcome
+    is already decided, with one deterministic fix-up so the picture matches
+    your result. They never affect the outcome or the payout.</p>
+    <h2>Demo credits</h2>
+    <p>This demo uses free credits with no cash value. Balance, client seed and
+    round history are stored only in your browser.</p>
+  </div>
+</div>
+
+<!-- Settings dialog -->
+<div id="settingsOverlay" class="overlay" hidden>
+  <div class="panel settingsPanel" role="dialog" aria-label="Settings">
+    <button class="closeBtn" data-close aria-label="Close">&times;</button>
+    <h2>Settings</h2>
+    <p>Sound for the climb. Your choices are saved in this browser.</p>
+    <div class="settingRow"><span><b>Music</b><small>Rooftop climb loop and tension layer</small></span>
+      <button type="button" class="toggle" id="musicToggle" aria-pressed="true"><span>On</span></button></div>
+    <div class="settingRow"><span><b>Sound effects</b><small>Trees, chimneys, bombs and fanfares</small></span>
+      <button type="button" class="toggle" id="sfxToggle" aria-pressed="true"><span>On</span></button></div>
+    <div class="settingRow"><span><b>Mute all</b><small>Silence music and effects together</small></span>
+      <button type="button" class="toggle" id="muteToggle" aria-pressed="false"><span>Off</span></button></div>
+  </div>
+</div>
+
+<!-- Fairness panel -->
+<div id="fairOverlay" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-label="Verifiable replay panel">
+    <button class="closeBtn" data-close aria-label="Close">&times;</button>
+    <h2>Verifiable replay</h2>
+    <div class="fairGrid">
+      <span>Next round commitment (SHA-256)</span>
+      <code id="nextCommit" class="hash"></code>
+      <span>Client seed</span>
+      <span class="seedRow">
+        <input id="clientSeedInput" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+        <button id="randomSeedBtn" class="smallBtn">Random</button>
+      </span>
+      <span>Next nonce</span>
+      <code id="nextNonce"></code>
+    </div>
+    <p class="fairNote">The commitment is shown before you bet; the seed
+    behind it is revealed in the history below as soon as the round ends. Demo seeds live in your browser only.
+    Changing the client seed applies from the next round.</p>
+
+    <h2>Round history</h2>
+    <div id="historyList"><p class="fairNote">No rounds yet. Climb!</p></div>
+
+    <h2>Verify a round manually</h2>
+    <div class="verifyForm">
+      <label>Seed (revealed)<input id="vServer" type="text" autocomplete="off" spellcheck="false" placeholder="64 hex characters"></label>
+      <label>Client seed<input id="vClient" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Nonce<input id="vNonce" type="number" min="0" step="1"></label>
+      <label>Mode
+        <select id="vMode"></select>
+      </label>
+      <label>Picks (tree 1&ndash;5 per floor, comma separated)<input id="vPicks" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 3,1,5,2"></label>
+      <button id="verifyBtn" class="smallBtn wide">Replay round</button>
+      <div id="verifyOut" class="mono"></div>
+    </div>
+
+    <button id="resetDemoBtn" class="smallBtn wide danger">Reset demo (balance, history, seeds)</button>
+  </div>
+</div>
+
+<script src="math.js"></script>
+<script src="fairness.js"></script>
+<script src="game.js"></script>
+<script src="audio/chimney-audio.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Santa Rocks — Christmas Pays-Anywhere Slot (Free Demo)</title>
+<meta name="description" content="Free Santa Rocks demo by PUNKROCK GAMING: 6x5 pays-anywhere Christmas slot with tumbles, scatter free spins and multiplier orbs. Demo credits only, no real money.">
+<meta name="theme-color" content="#0b2a4a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Santa Rocks — Christmas Pays-Anywhere Slot (Free Demo)">
+<meta property="og:description" content="6x5 pays-anywhere Christmas slot demo: tumbles, free spins, multiplier orbs. Free demo credits only.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/logo.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<div class="app">
+  <!-- Hero + gold title banner, ala Royalty of Olympus: the character
+       stands above the temple roof, the game name sits on a blue ribbon. -->
+  <div class="hero">
+    <img class="hero-img" id="heroSanta" src="assets/santa-host.webp" alt="Santa">
+    <div class="roof" aria-hidden="true"></div>
+    <div class="title-banner"><img class="logo-img" src="assets/logo.webp" alt="Santa Rocks"></div>
+  </div>
+
+  <div id="fsBanner" class="fs-banner" style="display:none"></div>
+
+  <div class="machine" id="machine">
+    <div id="reels" class="reels"></div>
+    <!-- Landing-dust / win-spark particle layer (presentation only). -->
+    <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+    <div id="winStamp" class="win-stamp" aria-live="polite" style="display:none"></div>
+  </div>
+
+  <!-- Plain static max-win text only below the reel (user 8 Dec:
+       no wood banner, no box, no star, no animation). -->
+  <div class="scene">
+    <div id="msgLine" class="msg-line">WIN UP TO 50,000X BET</div>
+    <div id="message" class="message" style="display:none"></div>
+  </div>
+
+  <div id="congratsOverlay" class="congrats-overlay" style="display:none">
+    <div class="congrats-box">
+      <div class="congrats-label">🎉 CONGRATULATIONS!</div>
+      <div class="congrats-sub">YOU HAVE WON</div>
+      <div class="congrats-count" id="congratsCount">10</div>
+      <div class="congrats-sub">FREE SPINS</div>
+      <div class="congrats-sub" id="congratsSub">STAR ORBS UP TO 1000× ADD UP AND MULTIPLY EVERY WIN</div>
+      <div class="congrats-hint">PRESS ANYWHERE TO CONTINUE</div>
+    </div>
+  </div>
+
+  <div id="bigWinOverlay" class="bigwin-overlay" style="display:none">
+    <div class="bigwin-box">
+      <div id="bigWinLabel" class="bigwin-label">🎉 BIG WIN!</div>
+      <div id="bigWinAmount" class="bigwin-amount">0</div>
+      <div class="bigwin-hint">Tap to continue</div>
+    </div>
+  </div>
+
+  <!-- Controls, ala Royalty of Olympus:
+       row 1: [ANTE BET] [big round SPIN] [BUY BONUS]
+       row 2: [☰ MENU] [⚙ SETTINGS] [⟳ AUTO] [› SPEED cycle]
+       status bar: [💳 BALANCE] [BET ▾]
+       One speed button cycles Normal (›) / Quick (››) / Turbo (›››). -->
+  <div class="controls">
+    <div class="control-row-1">
+      <button id="anteBtn" class="pill-btn">👑<span>ANTE<br>BET</span></button>
+      <button id="spinBtn" class="spin-btn">↻</button>
+      <button id="buyBtn" class="pill-btn">💎<span>BUY<br>BONUS</span></button>
+    </div>
+    <div class="control-row-2">
+      <button id="menuBtn" class="round-btn">☰<span>MENU</span></button>
+      <button id="settingsBtn" class="round-btn">⚙️<span>SETTINGS</span></button>
+      <button id="autoBtn" class="round-btn">⟳<span>AUTO</span></button>
+      <button id="speedBtn" class="round-btn speed-cycle" data-speed="normal" aria-label="Spin speed: Normal. Tap to change." title="Spin speed">›<span>NORMAL</span></button>
+    </div>
+    <div class="status-bar">
+      <div class="status-side"><span class="status-ico">💳</span><b id="balance">10,000</b></div>
+      <button id="betValueBtn" class="status-side bet-side" title="Bet settings"><span class="status-label">BET</span><b id="betDisplay">25</b><span class="status-ico">🪙</span></button>
+    </div>
+  </div>
+
+  <div class="game-foot">
+    <span>🏠</span><span class="game-foot-name">Santa Rocks</span><span id="clock">--:--</span><span>⛶</span>
+  </div>
+
+  <details class="panel fairness" id="fairnessDetails">
+    <summary>🔐 Fairness — Verifiable Replay (Demo)</summary>
+    <p class="panel-desc">
+      Every spin uses a secret 256-bit <b>server seed</b> (WebCrypto) and your
+      <b>client seed</b>. Before the spin, only the <b>commitment</b> =
+      SHA-256(server seed) is shown. After the spin, the server seed is revealed
+      in the history — anyone can recompute the whole spin sequence
+      (initial grid, every tumble, multiplier values) from the seeds.
+    </p>
+    <div class="fair-row">
+      <label>Commitment for the next spin (SHA-256 of server seed):</label>
+      <code id="commitment" class="mono hash">…</code>
+    </div>
+    <div class="fair-row">
+      <label for="clientSeedInput">Client seed (you can change it):</label>
+      <div class="seed-row">
+        <input id="clientSeedInput" type="text" maxlength="64" autocomplete="off">
+        <button id="applySeedBtn" class="mini-btn">Apply</button>
+      </div>
+    </div>
+    <div class="fair-row">
+      <label>Nonce (spin number):</label>
+      <code id="nonceDisplay" class="mono">0</code>
+    </div>
+    <div class="fair-row">
+      <label>Draw formula:</label>
+      <code class="mono">cell = HMAC-SHA256(serverSeed, "clientSeed:nonce:draw") mod 10000 → symbol weights (bought FS: mod 9968, then guaranteed-orb column/row/value draws)</code>
+    </div>
+
+    <h3>Verify manually</h3>
+    <p class="panel-desc">Paste seeds from the spin history and recompute:</p>
+    <div class="verify-grid">
+      <input id="vServerSeed" type="text" placeholder="Server seed (64 hex characters)" autocomplete="off">
+      <input id="vClientSeed" type="text" placeholder="Client seed" autocomplete="off">
+      <input id="vNonce" type="number" min="1" placeholder="Nonce">
+      <label class="verify-ante"><input type="checkbox" id="vAnte"> Ante Bet was ON for this spin</label>
+      <label class="verify-ante"><input type="checkbox" id="vFree"> Free spin (orbs 2x–1000x)</label>
+      <label class="verify-ante"><input type="checkbox" id="vBought"> Bought free spin (guaranteed orb 1x–1000x)</label>
+      <button id="verifyManualBtn" class="mini-btn">Verify</button>
+    </div>
+    <pre id="verifyManualResult" class="verify-result"></pre>
+    <p class="panel-desc">Or from the browser console:
+      <code class="mono">FairSlot.verifySequence(serverSeed, clientSeed, nonce, SANTA_ROCKS_MATH, ante)</code>
+    </p>
+
+    <h3>Spin history</h3>
+    <div id="historyList"></div>
+  </details>
+
+  <footer>
+    <p>🎅 Santa Rocks — free demo game. Theoretical RTP 97.41% base game and Buy Bonus (100x enhanced: 15 free spins, ×3 starting multiplier, guaranteed orb every spin); Ante Bet (demo only) about 98.16% per total bet. Max win 50,000x bet per round. No real money, no real prizes.</p>
+    <p>Music: produced arrangements of "Jingle Bells" (public domain, 1857) plus produced sound effects. Santa's laugh is formant-synthesized, not a human recording. No sampled recordings are used.</p>
+  </footer>
+</div>
+
+<div id="infoModal" class="modal" style="display:none">
+  <div class="modal-box info-box">
+    <div class="info-head">
+      <div><h2 id="infoTitle">Paytable</h2><div class="info-sub">Santa Rocks</div></div>
+      <button id="closeInfo" class="mini-btn">✕</button>
+    </div>
+    <div class="info-body">
+      <div id="tab-paytable">
+        <div class="pt-cards" id="paytableCards"></div>
+        <div class="pt-card pt-card-wide">
+          <img class="pt-img" src="assets/scat.webp" alt="Santa">
+          <div><b>SCATTER SYMBOL</b><br>3+ Santa anywhere = <b>10 Free Spins</b>. 3+ Santa during Free Spins = <b>+5 spins</b> (retrigger).</div>
+        </div>
+        <div class="pt-card pt-card-wide">
+          <img class="pt-img" src="assets/orb-max.webp" alt="Star">
+          <div><b>STAR (MULTIPLIER)</b><br>Every star carries a random multiplier (<b>2x–500x</b> in the base game, <b>2x–1000x</b> in Free Spins). All stars in one spin add up and multiply that spin's total win. In Free Spins they add to a <b>total multiplier that lasts the whole round</b>.</div>
+        </div>
+      </div>
+      <div id="tab-rules" class="rules-body" style="display:none">
+        <h3>ABOUT THE GAME</h3>
+        <p>Welcome to the Santa Rocks game rules.</p>
+        <p>Santa Rocks is a 6-reel and 5-row slot featuring pays-anywhere wins.</p>
+        <h3>HOW TO PLAY</h3>
+        <p>Symbols pay anywhere on the screen. The total number of the same symbol on the screen at the end of a spin determines the value of the win.</p>
+        <p>Choose the bet size by tapping the BET value in the bottom bar, or in Settings → Total Bet. To start the reels spinning, press the Spin button. Hold the Spin button (or hold Space) for a Turbo spin.</p>
+        <p>8 or more of the same symbol anywhere pay. Several symbols can pay at once.</p>
+        <h3>TUMBLE FEATURE</h3>
+        <p>After every spin, winning symbols are paid and disappear, and new symbols tumble in from above to fill the empty positions. Tumbles keep chaining within one spin until no new win appears — wins can stack up several times from a single spin.</p>
+        <h3>SCATTER SYMBOL</h3>
+        <p>This is the SCATTER symbol. SCATTER is present on all reels. 3 or more SCATTERS anywhere on the screen trigger <b>10 Free Spins</b>.</p>
+        <p>3 or more SCATTER symbols on the reels during the Free Spins trigger <b>5 additional spins</b>.</p>
+        <h3>MULTIPLIER SYMBOL</h3>
+        <p>The Star (MULTIPLIER) symbol can land on any reel with a random multiplier during tumbles in both the main game and Free Spins.</p>
+        <p>At the end of the tumble sequence, the values of all MULTIPLIER symbols on the reels are summed up, and the sequence's total win is then multiplied by this final value. Possible multiplier values range from <b>×2 to ×500</b> in the base game and <b>×2 to ×1000</b> in Free Spins.</p>
+        <h3>ANTE BET</h3>
+        <p>Turn on Ante Bet to raise your total bet by <b>25%</b> (a bet of 25 becomes 31.25). Santa scatters land more often, so Free Spins trigger about <b>1 in 61 spins</b> (vs about 1 in 274 without Ante). The RTP per total bet is about <b>98.16%</b> (measured over 2,000,000 spins; ante free spins use the natural 2x–1000x orb table, whose mean matches the base table, so the figure is unchanged within measurement). Ante Bet is a demo-only feature. While Ante Bet is on, Buy Bonus is off.</p>
+        <h3>FREE SPINS</h3>
+        <p>During Free Spins, the multiplier values from Star symbols (2x–1000x) add to a <b>total multiplier that lasts the whole round</b> — every spin in the round is multiplied by the running total.</p>
+        <h3>BUY BONUS</h3>
+        <p>Press <b>BUY BONUS</b> to buy the enhanced free spins for <b>100x your bet</b>. The triggering spin plays first, then <b>15 free spins</b>. The round multiplier starts at <b>×3</b>, and exactly one guaranteed star orb, worth <b>1x to 1000x</b>, lands on every bought free spin and adds its value to the multiplier. 3 or more scatters during bought free spins retrigger 5 more spins, with the guaranteed orb and the multiplier continuing. The biggest win on a bought round is 500x the buy stake (50,000x the base bet). Buy Bonus RTP is <b>97.41%</b>. Buy Bonus is off while Ante Bet is on.</p>
+        <h3>MAX WIN &amp; RTP</h3>
+        <p><b>Max Win 50000x</b> bet — per spin in the base game, per round in Free Spins. Wins above that are cut to 50000x.</p>
+        <p><b>RTP 97.41%</b> for both the base game and Buy Bonus • Hit frequency about 29.9% • Free Spins about 1 in 275 spins • Average natural Free Spins round ≈ 21x bet. With Ante Bet on: RTP about 98.16% per total bet, Free Spins about 1 in 61 spins.</p>
+        <p>🔐 <b>Verifiable replay:</b> every spin is derived from HMAC-SHA256 draws (seed + your client seed + nonce) and can be replayed in the Fairness panel below. This is a free demo running entirely in your browser — seeds are generated and held client-side, so it is replay-verifiable, not house-vs-player provably fair. The live House Engine game draws outcomes server-side.</p>
+      </div>
+      <div id="tab-settings" style="display:none">
+        <p class="ap-label">System Settings</p>
+        <div class="ap-row"><span>💰 Total Bet</span><span class="set-bet"><button id="setBetMinus" class="step-btn small">−</button><b id="setBetValue">25</b><button id="setBetPlus" class="step-btn small">+</button></span></div>
+        <div class="ap-row"><span>🔋 Battery Saver<br><small class="set-desc">Save battery life by reducing animation speed</small></span><label class="switch"><input type="checkbox" id="setBattery"><span class="slider"></span></label></div>
+        <div class="ap-row"><span>🎵 Ambient Music<br><small class="set-desc">Turn on or off the game music</small></span><label class="switch"><input type="checkbox" id="setMusic" checked><span class="slider"></span></label></div>
+        <div class="ap-row"><span>🔔 Sound FX<br><small class="set-desc">Turn on or off the game sounds</small></span><label class="switch"><input type="checkbox" id="setSfx" checked><span class="slider"></span></label></div>
+        <div class="ap-row"><span>ℹ️ Intro Screen<br><small class="set-desc">Show the intro screen before starting the game</small></span><label class="switch"><input type="checkbox" id="setIntro" checked><span class="slider"></span></label></div>
+        <div class="ap-row"><span>📜 Game History</span><button id="historyBtn" class="mini-btn">Open</button></div>
+        <button id="resetBtn" class="ap-accept gold">🔄 Reset Demo Credits</button>
+      </div>
+    </div>
+    <div class="info-tabs">
+      <button class="info-tab active" data-tab="paytable">ℹ️<br>Paytable</button>
+      <button class="info-tab" data-tab="rules">📖<br>Rules</button>
+      <button class="info-tab" data-tab="settings">⚙️<br>Settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="introOverlay" class="intro-overlay" style="display:none">
+  <div class="intro-box">
+    <img class="hero-img" src="assets/santa-host.webp" alt="Santa">
+    <img class="logo-img intro-logo" src="assets/logo.webp" alt="Santa Rocks">
+    <p class="intro-vol">PAYS ANYWHERE • TUMBLE WINS</p>
+    <p class="intro-max">3+ Santa scatters trigger 10 free spins, where star multipliers up to 1000x add up and multiply every win. Or press BUY BONUS for 15 enhanced free spins at 100x your bet.</p>
+    <p class="intro-max">WIN UP TO 50,000X BET • RTP 97.41%</p>
+    <button id="introPlay" class="intro-round-btn" title="Play">↻</button>
+    <p class="intro-demo">FREE DEMO — NO REAL MONEY</p>
+    <label class="intro-noshow"><input type="checkbox" id="introNoShow"> DON'T SHOW NEXT TIME</label>
+  </div>
+</div>
+
+<div id="buyModal" class="modal" style="display:none">
+  <div class="modal-box buy-box">
+    <h2>BUY BONUS</h2>
+    <p class="buy-price" id="buyPrice">2,500</p>
+    <p class="buy-note" id="buyNote">Buy 15 enhanced free spins for 100x your bet. The triggering spin plays first, then the free spins. The multiplier starts at x3 and a guaranteed star orb lands on every spin.</p>
+    <div class="buy-actions">
+      <button id="closeBuy" class="buy-x">✕</button>
+      <button id="buyConfirm" class="buy-ok">✓</button>
+    </div>
+  </div>
+</div>
+
+<div id="autoplayModal" class="modal" style="display:none">
+  <div class="modal-box autoplay-box">
+    <h2>Autoplay Settings <button id="closeAutoplay" class="mini-btn">✕</button></h2>
+    <div class="ap-row"><span>⏩ Turbo Spin</span><label class="switch"><input type="checkbox" id="apTurbo"><span class="slider"></span></label></div>
+    <div class="ap-row"><span>⚡ Quick Spin</span><label class="switch"><input type="checkbox" id="apQuick"><span class="slider"></span></label></div>
+    <div class="ap-row"><span>⏭️ Skip Screens</span><label class="switch"><input type="checkbox" id="apSkip" checked><span class="slider"></span></label></div>
+    <p class="ap-label">Number of Autospins</p>
+    <input type="range" id="apSlider" min="10" max="1000" step="10" value="100" class="ap-slider">
+    <p class="ap-slider-val"><span id="apSliderVal">100</span> spins</p>
+    <button id="apAccept" class="ap-accept green">START AUTOPLAY (100)</button>
+  </div>
+</div>
+
+<div id="betModal" class="modal" style="display:none">
+  <div class="modal-box autoplay-box">
+    <h2>Bet Settings <button id="closeBet" class="mini-btn">✕</button></h2>
+    <div class="ap-grid" id="betGrid"></div>
+    <p class="bet-note" id="betNote"></p>
+    <button id="betAccept" class="ap-accept">Accept</button>
+  </div>
+</div>
+
+<script src="math.js"></script>
+<script src="fairness.js"></script>
+<script src="audio/santa-audio.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
